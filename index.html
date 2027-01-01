@@ -127,11 +127,11 @@ const U={uDay:{value:1},uLamp:{value:0},uFill:{value:0}};
 const probes={};
 function patch(m,room,baked){
  const r=room&&ROOMS[room].r[0];
- m.onBeforeCompile=s=>{s.uniforms.uDay=U.uDay;s.uniforms.uLamp=U.uLamp;s.uniforms.uFill=U.uFill;
+ m.onBeforeCompile=s=>{s.uniforms.uDay=U.uDay;s.uniforms.uLamp=U.uLamp;s.uniforms.uFill=U.uFill;s.uniforms.uTon={value:room==='mutfak'?new THREE.Vector3(.88,1,1.25):new THREE.Vector3(1,1,1)};
   s.uniforms.pMin={value:r?new THREE.Vector3(X(r[0]),0,Z(r[1])):new THREE.Vector3(-99,-99,-99)};s.uniforms.pMax={value:r?new THREE.Vector3(X(r[2]),H,Z(r[3])):new THREE.Vector3(99,99,99)};
   s.uniforms.pPos={value:r?new THREE.Vector3(X((r[0]+r[2])/2),1.35,Z((r[1]+r[3])/2)):new THREE.Vector3()};
   const B=baked?1:0,PD=m.userData.pd;
-  s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nvarying vec3 vWp;varying vec3 vBk;uniform float uDay,uLamp,uFill;${B?'attribute vec3 bkD,bkL;':''}`).replace('#include <fog_vertex>',`#include <fog_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;vBk=${B?'bkD*uDay*vec3(.9,1.,1.17)+bkL*uLamp*vec3(.95,1.,1.14)+vec3(1.,1.,1.02)*uFill*dot(bkL,vec3(.333))/(1.+.8*dot(bkL,vec3(.333)))':PD==='tul'?'uDay*vec3(4.5,4.5,4.45)+uLamp*vec3(5.2,4.6,3.7)':PD==='gun'?'uDay*vec3(3.6,3.6,3.55)+uLamp*vec3(5.,4.4,3.5)':'vec3(1.)'};`);
+  s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nvarying vec3 vWp;varying vec3 vBk;uniform float uDay,uLamp,uFill;uniform vec3 uTon;${B?'attribute vec3 bkD,bkL;':''}`).replace('#include <fog_vertex>',`#include <fog_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;vBk=${B?'bkD*uDay*vec3(.9,1.,1.17)+bkL*uLamp*vec3(.95,1.,1.14)+vec3(1.,1.,1.02)*uFill*dot(bkL,vec3(.333))/(1.+.8*dot(bkL,vec3(.333)))':PD==='tul'?'uDay*vec3(4.5,4.5,4.45)+uLamp*vec3(5.2,4.6,3.7)*uTon':PD==='gun'?'uDay*vec3(3.6,3.6,3.55)+uLamp*vec3(5.,4.4,3.5)*uTon':'vec3(1.)'};`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;varying vec3 vBk;uniform vec3 pMin,pMax,pPos;').replace('#include <opaque_fragment>',PD==='tul'?'diffuseColor.a=1.-pow(1.-diffuseColor.a,1./max(.2,abs(dot(normal,normalize(vViewPosition)))));\n#include <opaque_fragment>':'#include <opaque_fragment>')
    .replace('#include <envmap_physical_pars_fragment>',THREE.ShaderChunk.envmap_physical_pars_fragment.replace('vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );',
     `vec3 rp=clamp(vWp,pMin+.01,pMax-.01);vec3 t1=(pMax-rp)/reflectVec,t2=(pMin-rp)/reflectVec,tm=max(t1,t2);float td=min(min(tm.x,tm.y),tm.z);vec3 rv=normalize(rp+reflectVec*td-pPos);
@@ -303,18 +303,21 @@ function slab(y,rx,rz,h,m,c,e=2){const g={p:[],n:[],u:[],i:[]},K=56,R=[0,.18,.36
  for(const s of[1,-1]){const o=g.p.length/3;for(const r of R)for(let k=0;k<=K;k++){const[x,z]=q(k/K*6.283185,r);g.p.push(x,s*h/2,z);g.n.push(0,s,0);g.u.push(x,z)}for(let r=0;r<R.length-1;r++)for(let k=0;k<K;k++){const a=o+r*(K+1)+k,d=a+1,f=a+K+1,j=f+1;s>0?g.i.push(a,j,f,a,d,j):g.i.push(a,f,j,a,j,d)}}
  const o=g.p.length/3,N=Math.max(1,Math.ceil(h/.1));for(let r=0;r<=N;r++)for(let k=0;k<=K;k++){const[x,z]=q(k/K*6.283185,1),a=Math.sign(x)*Math.pow(Math.abs(x/rx),e-1)/rx,d=Math.sign(z)*Math.pow(Math.abs(z/rz),e-1)/rz,l=Math.hypot(a,d)||1;g.p.push(x,-h/2+h*r/N,z);g.n.push(a/l,0,d/l);g.u.push(k/K*3*(rx+rz),h*r/N)}
  for(let r=0;r<N;r++)for(let k=0;k<K;k++){const a=o+r*(K+1)+k,f=a+K+1;g.i.push(a,f,f+1,a,f+1,a+1)}add(g,m,c,mt(0,y+h/2,0))}
-function shell(R,t,y0,h0,h1,A,m,c){const g={p:[],n:[],u:[],i:[]},K=34,r=t/2,top=a=>{const v=Math.min(1,Math.abs(a)/A),s=v*v*(3-2*v);return h0+(h1-h0)*s-r},pr=[];for(let k=0;k<=5;k++)pr.push([1,k/5,0]);for(let k=1;k<9;k++){const w=k/9*Math.PI;pr.push([Math.cos(w),1,Math.sin(w)])}for(let k=5;k>=0;k--)pr.push([-1,k/5,0]);const P=pr.length;
+function shell(R,t,y0,h0,h1,A,m,c,fl=0){const g={p:[],n:[],u:[],i:[]},K=34,r=t/2,top=a=>{const v=Math.min(1,Math.max(0,Math.abs(a)-fl)/(A-fl)),s=v*v*(3-2*v);return h0+(h1-h0)*s-r},pr=[];for(let k=0;k<=5;k++)pr.push([1,k/5,0]);for(let k=1;k<9;k++){const w=k/9*Math.PI;pr.push([Math.cos(w),1,Math.sin(w)])}for(let k=5;k>=0;k--)pr.push([-1,k/5,0]);const P=pr.length;
  for(let j=0;j<=K;j++){const a=-A+2*A*j/K,T=top(a);let L=0;pr.forEach(([o,v,u],s)=>{const d=R+o*r;g.p.push(Math.sin(a)*d,y0+(T-y0)*v+u*r,-Math.cos(a)*d);g.n.push(Math.sin(a)*o,u,-Math.cos(a)*o);g.u.push(a*R,L);L+=s<5||s>12?(T-y0)/5:r*.35})}
  for(let j=0;j<K;j++)for(let s=0;s<P-1;s++){const a=j*P+s,d=a+P;g.i.push(a,a+1,d+1,a,d+1,d)}add(g,m,c);for(const q of[-1,1]){const T=top(A),x=q*Math.sin(A)*R,z=-Math.cos(A)*R;cy(x,y0,z,r,r,T-y0,m,c,18);sp(x,T,z,r*.995,m,c)}}
 function msofa(w,n,c,pc){const d=1,a=.2,iw=w-2*a;b(0,0,-.02,w-.16,.07,d-.16,'matte',BLK,0);b(0,.07,0,w,.2,d,'fab',c,.05);b(0,.22,-d/2+.12,w,.46,.24,'fab',c,.09);for(const q of[-1,1])b(q*(w/2-a/2),.1,0,a,.45,d,'fab',c,.08);
  for(let i=0;i<n;i++){const x=-iw/2+iw/n*(i+.5);b(x,.25,.115,iw/n-.012,.19,d-.25,'fab',c,.07);b(x,.42,-d/2+.33,iw/n-.03,.36,.19,'fab',c,.085,-.16)}(pc||[]).forEach(([x,k,r])=>pil3(x,.43,.0,.46,.17,.46,k,'fab',1.2,r||0))}
 function barrel(c,k){slab(0,.24,.24,.02,'metal','#2a2b2d');cy(0,.02,0,.04,.04,.12,'metal','#2a2b2d',16);L3(0,0,.02,0,()=>{slab(.13,.37,.37,.16,'fab',c,2.3);slab(.27,.3,.33,.13,'fab',c,2.6);slab(.395,.27,.3,.03,'fab',c,2.6)});shell(.335,.11,.14,.76,.55,1.95,'fab',c);if(k)pil3(0,.42,-.08,.42,.16,.42,k,'fab',1.15)}
+// berjer: yüksek sırtlı, kolları öne inen kavisli gövde, ahşap ayak
+function berjer(c,k){for(const x of[-1,1])for(const z of[-1,1])cy(x*.24,0,z*.23,.012,.019,.19,'wood',WAL,12,z*-.12,x*.12);L3(0,0,.02,0,()=>{slab(.17,.36,.36,.13,'fab',c,2.4);slab(.29,.29,.33,.14,'fab',c,2.6);slab(.42,.26,.3,.03,'fab',c,2.6)});shell(.35,.12,.18,1,.58,1.95,'fab',c,.62);if(k)pil3(0,.45,-.09,.44,.17,.42,k,'fab',1.15)}
 function mchair(c){for(const x of[-1,1])for(const z of[-1,1])cy(x*.19,0,z*.18,.009,.012,.44,'metal',BLK,10,z*-.06,x*.06);slab(.42,.225,.225,.06,'fab',c,2.6);shell(.215,.045,.45,.8,.62,1.35,'fab',c)}
 ROOM='salon';
-// oturma bölümü: kanepe pencere önünde TV'ye dönük, tekliler balkon tarafında
+// oturma bölümü: ikili koltuklar pencere önünde TV'ye dönük ve köşede yan pencerede, berjer balkon kapısı tarafında
 rug(490,392,2.6,2,0,'#d6d1c7');
-G(487,469.5,180,()=>msofa(2.4,3,'#cbc5ba',[[-.72,'#a8583e',.2],[.74,'#46595c',-.2]]));
-G(396,370,84,()=>barrel('#5b6e6f'));G(396,428,100,()=>barrel('#5b6e6f','#cfa984'));
+G(520,469.5,180,()=>msofa(1.76,2,'#cbc5ba',[[-.42,'#a8583e',.2]]));
+G(403,447,90,()=>msofa(1.76,2,'#cbc5ba',[[.42,'#46595c',-.2]]));
+G(402,367,96,()=>berjer('#5b6e6f','#cfa984'));
 G(484,386,0,()=>{slab(.31,.42,.42,.028,'stone','#fff');slab(0,.2,.2,.31,'matte','#2b2c2f');stack(-.1,.338,-.1,3);lat(.14,.338,.1,[[0,.01],[.05,0],[.1,.045],[.095,.047],[.05,.014],[0,.014]],'cer','#33505c')});
 // TV ve asma ünite, arkası düz duvar
 G(494,285,0,()=>{
@@ -331,7 +334,6 @@ G(637,430,0,()=>{slab(.72,.44,.9,.026,'stone','#fff',2.7);slab(.695,.36,.8,.025,
  for(const q of[-1,1])for(const z of[-.38,.38])L3(q*.5,0,z,-q*90,()=>mchair('#a39a8b'));L3(0,0,-1.0,0,()=>mchair('#5b6e6f'));L3(0,0,1.0,180,()=>mchair('#5b6e6f'));
 });avize(637,430,9,2.1,1.15,1);
 G(684,466,-90,()=>L3(0,1.55,0,0,()=>pic(.85,1.06,0)));G(684,394,-90,()=>L3(0,1.55,0,0,()=>pic(.85,1.06,3)));
-G(381,488,0,()=>{cy(0,0,0,.14,.14,.02,'metal',BLK,24);cy(0,.02,0,.009,.009,1.45,'metal',BLK,8);add(fromT(new THREE.CylinderGeometry(.17,.17,.24,32,2,true)),'shade','#f2e6d0',mt(0,1.52,0));light(0,1.52,0,7,1,.08)});
 avize(484,386,14,2.2,1.3,1);spot(650,255,7);
 
 /* ───────── Mutfak ───────── */
@@ -366,6 +368,14 @@ const perde=(r,wall,rot,p0,p1,zt,zg,pn)=>{ROOM=r;const c=(p0+p1)/2;G(rot===180?c
 perde('yatak1',436,180,698,1000,.215,.095,[[699,731],[831,849.5],[852.5,871],[974,999]]);
 perde('salon',508,180,362,685,.125,.052,[[373,399],[501,526],[529,554],[657,684]]);perde('salon',361,90,376,499,.125,.052,[[377,391]]);
 perde('ebeveyn',437,180,1012,1169,.215,.095,[[1013,1033],[1149,1168]]);
+// mutfak balkon kapısı: her kanatta ortadan kuşakla bağlı, çizgili tül
+const bagli=(w,y0,y1,yt,bel,ph)=>{const W=150,R=34,q=bucket('tul'),hw=y=>{const d=y>yt?(y-yt)/(y1-yt):(yt-y)/(yt-y0);return w/2*(bel+(1-bel)*Math.pow(d,y>yt?.8:.92))},zf=(s,y)=>{const a=s*w/.05*3.1416+ph+.7*Math.sin(s*5+ph);return .013*(Math.sin(a)+.3*Math.sin(2.3*a+1))*(.75+.25*Math.min(1,Math.abs(y-yt)*3))};
+ const ciz=s=>Math.sin(s*43+ph*3)+.8*Math.sin(s*71+ph)+.5*Math.sin(s*19);
+ for(const kat of[0,1]){const o=q.p.length/3;for(let j=0;j<=R;j++){const y=y0+(y1-y0)*j/R,H2=hw(y);for(let i=0;i<=W;i++){const s=i/W*2-1,e=.004,d=(zf(s+e,y)-zf(s-e,y))/(2*e*H2),l=Math.hypot(1,d),v=ciz(s);v3.set(s*H2,y,zf(s,y)+kat*.003).applyMatrix4(M);q.p.push(v3.x,v3.y,v3.z);v3.set(-d/l,0,1/l).applyMatrix3(nm.getNormalMatrix(M)).normalize();q.n.push(v3.x,v3.y,v3.z);q.u.push(s*w/2,y);const g=(.86+.14*(zf(s,y)/.017*.5+.5))*(1-.12*Math.exp(-Math.abs(y-yt)*9)),golge=!kat&&v<-.3?1:0,t=g*(.86-.1*golge);q.c.push(t,t,t)}}
+  for(let j=0;j<R;j++)for(let i=0;i<W;i++){if(kat&&ciz((i+.5)/W*2-1)<.1)continue;const a=o+j*(W+1)+i;q.i.push(a,a+1,a+W+1,a+1,a+W+2,a+W+1)}}
+ for(let k=0;k<3;k++)b(0,yt-.045+k*.031,0,w*bel+.022,.028,.052,'gun',k===1?'#f3f3f3':'#ffffff',.012);
+ for(const y of[y0-.006,y1-.006])b(0,y,0,w+.03,.014,.014,'gun','#f5f5f3',.006)};
+ROOM='mutfak';G(397,206,90,()=>{for(const e of[-1,1])L3(e*.42,0,.1,0,()=>bagli(.77,.07,2.22,1.24,.46,e+2))});
 const B0=b,C0=cy,P0=pil3;ROOM='yatak1'; // birleştirilmiş oturma odası
 function lsofa(w,c,s=1){const b=(x,...a)=>B0(x*s,...a),cy=(x,...a)=>C0(x*s,...a),pil3=(x,y,z,ww,h,dd,k,m,rx,ry)=>P0(x*s,y,z,ww,h,dd,k,m,rx,ry*s);const d=.95,a=.17,cw=1,cl=1.75,z0=-d/2,x0=-w/2;for(const[x,z]of[[x0+.1,z0+.1],[w/2-.1,z0+.1],[w/2-.1,d/2-.1],[x0+.1,z0+cl-.1],[x0+cw-.1,z0+cl-.1]])cy(x,0,z,.014,.022,.11,'wood',WAL,10);
  b(cw/2,.11,0,w-cw,.2,d-.02,'fab',c,.03);b(x0+cw/2,.11,z0+cl/2,cw,.2,cl-.02,'fab',c,.03);b(0,.28,z0+.13,w-.04,.52,.24,'fab',c,.07);b(w/2-a/2,.14,.01,a,.47,d,'fab',c,.06);b(x0+a/2,.14,.01,a,.47,d,'fab',c,.06);
