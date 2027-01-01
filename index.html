@@ -322,12 +322,11 @@ function barrel(c,k){slab(0,.24,.24,.02,'metal','#2a2b2d');cy(0,.02,0,.04,.04,.1
 function berjer(c,k){for(const x of[-1,1])for(const z of[-1,1])cy(x*.24,0,z*.23,.012,.019,.19,'wood',WAL,12,z*-.12,x*.12);L3(0,0,.02,0,()=>{slab(.17,.36,.36,.13,'fab',c,2.4);slab(.29,.29,.33,.14,'fab',c,2.6);slab(.42,.26,.3,.03,'fab',c,2.6)});shell(.35,.12,.18,1,.58,1.95,'fab',c,.62);if(k)pil3(0,.45,-.09,.44,.17,.42,k,'fab',1.15)}
 function mchair(c){for(const x of[-1,1])for(const z of[-1,1])cy(x*.19,0,z*.18,.009,.012,.44,'metal',BLK,10,z*-.06,x*.06);slab(.42,.225,.225,.06,'fab',c,2.6);shell(.215,.045,.45,.8,.62,1.35,'fab',c)}
 ROOM='salon';
-// oturma bölümü: üçlü pencere önünde TV'ye dönük, ikili yan pencerede balkon kapısı tarafında, berjer yemek masası tarafında
-rug(493,390,2.6,2,0,'#d6d1c7');
-G(493,469.5,180,()=>msofa(2.05,3,'#cbc5ba',[[-.58,'#a8583e',.2]]));
+// oturma bölümü: üçlü pencere önünde TV'ye dönük, ikili yan pencerede balkon kapısı tarafında
+rug(511,390,2.6,2,0,'#d6d1c7');
+G(511,469.5,180,()=>msofa(2.68,3,'#cbc5ba',[[-.84,'#a8583e',.2]]));
 G(403,390,90,()=>msofa(1.76,2,'#cbc5ba',[[.42,'#46595c',-.2]]));
-G(578,471,-155,()=>berjer('#5b6e6f','#cfa984'));
-G(493,390,0,()=>{slab(.31,.42,.42,.028,'stone','#fff');slab(0,.2,.2,.31,'matte','#2b2c2f');stack(-.1,.338,-.1,3);lat(.14,.338,.1,[[0,.01],[.05,0],[.1,.045],[.095,.047],[.05,.014],[0,.014]],'cer','#33505c')});
+G(511,390,0,()=>{slab(.31,.42,.42,.028,'stone','#fff');slab(0,.2,.2,.31,'matte','#2b2c2f');stack(-.1,.338,-.1,3);lat(.14,.338,.1,[[0,.01],[.05,0],[.1,.045],[.095,.047],[.05,.014],[0,.014]],'cer','#33505c')});
 G(404,470,0,()=>antoryum());
 // TV ve asma ünite, arkası düz duvar
 G(494,285,0,()=>{
@@ -343,9 +342,9 @@ G(637,434,0,()=>{slab(.72,.44,.9,.026,'stone','#fff',2.7);slab(.695,.36,.8,.025,
  lat(0,.746,-.35,[[0,.01],[.06,0],[.15,.05],[.145,.052],[.06,.016],[0,.016]],'matte','#2b2c2f');for(let i=0;i<5;i++)sp(Math.cos(i*1.26)*.06,.8,-.35+Math.sin(i*1.26)*.06,.038,'lac',['#c7442e','#d98b2b','#7f9a3c'][i%3]);
  for(const q of[-1,1])for(const z of[-.36,.36])L3(q*.37,0,z,-q*90,()=>mchair('#a39a8b'));L3(0,0,-.8,0,()=>mchair('#5b6e6f'));L3(0,0,.8,180,()=>mchair('#5b6e6f'));
 });avize(637,434,9,2.1,1.15,1);
-G(656,338,-72,()=>berjer('#5b6e6f','#cfa984')); // kapı girişindeki ikinci berjer
+G(656,347,-72,()=>berjer('#5b6e6f','#cfa984')); // kapı girişindeki berjer
 G(684,466,-90,()=>L3(0,1.55,0,0,()=>pic(.85,1.06,0)));G(684,394,-90,()=>L3(0,1.55,0,0,()=>pic(.85,1.06,3)));
-avize(493,390,14,2.2,1.3,1);spot(650,255,7);
+avize(511,390,14,2.2,1.3,1);spot(650,255,7);
 
 /* ───────── Mutfak ───────── */
 ROOM='mutfak';const KC='#f3f3f0',KG='#f3f3f0',KB='#1f2022';
