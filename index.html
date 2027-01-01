@@ -313,11 +313,11 @@ function barrel(c,k){slab(0,.24,.24,.02,'metal','#2a2b2d');cy(0,.02,0,.04,.04,.1
 function berjer(c,k){for(const x of[-1,1])for(const z of[-1,1])cy(x*.24,0,z*.23,.012,.019,.19,'wood',WAL,12,z*-.12,x*.12);L3(0,0,.02,0,()=>{slab(.17,.36,.36,.13,'fab',c,2.4);slab(.29,.29,.33,.14,'fab',c,2.6);slab(.42,.26,.3,.03,'fab',c,2.6)});shell(.35,.12,.18,1,.58,1.95,'fab',c,.62);if(k)pil3(0,.45,-.09,.44,.17,.42,k,'fab',1.15)}
 function mchair(c){for(const x of[-1,1])for(const z of[-1,1])cy(x*.19,0,z*.18,.009,.012,.44,'metal',BLK,10,z*-.06,x*.06);slab(.42,.225,.225,.06,'fab',c,2.6);shell(.215,.045,.45,.8,.62,1.35,'fab',c)}
 ROOM='salon';
-// oturma bölümü: ikili koltuklar pencere önünde TV'ye dönük ve köşede yan pencerede, berjer balkon kapısı tarafında
+// oturma bölümü: üçlü pencere önünde TV'ye dönük, ikili yan pencerede balkon kapısı tarafında, berjer köşede
 rug(490,392,2.6,2,0,'#d6d1c7');
-G(520,469.5,180,()=>msofa(1.76,2,'#cbc5ba',[[-.42,'#a8583e',.2]]));
-G(403,447,90,()=>msofa(1.76,2,'#cbc5ba',[[.42,'#46595c',-.2]]));
-G(402,367,96,()=>berjer('#5b6e6f','#cfa984'));
+G(525,469.5,180,()=>msofa(2.05,3,'#cbc5ba',[[-.58,'#a8583e',.2]]));
+G(403,397,90,()=>msofa(1.76,2,'#cbc5ba',[[.42,'#46595c',-.2]]));
+G(441,472,164,()=>berjer('#5b6e6f','#cfa984'));
 G(484,386,0,()=>{slab(.31,.42,.42,.028,'stone','#fff');slab(0,.2,.2,.31,'matte','#2b2c2f');stack(-.1,.338,-.1,3);lat(.14,.338,.1,[[0,.01],[.05,0],[.1,.045],[.095,.047],[.05,.014],[0,.014]],'cer','#33505c')});
 // TV ve asma ünite, arkası düz duvar
 G(494,285,0,()=>{
